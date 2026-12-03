@@ -1,14 +1,18 @@
 import Header from "./components/Header.jsx";
+import Hero from "./components/Hero.jsx";
+import About from "./components/About.jsx";
+import Features from "./components/Features.jsx";
+import Insights from "./components/Insights.jsx"
 
 function App() {
   return (
     <div className="min-h-screen bg-slate-950 text-slate-50">
       <Header />
       <main>
-        <section id="intro" className="mx-auto max-w6xl px-6 pb-24 pt-40">
-          <h1 className="text-4xl font-black">Build smarter workflows</h1>
-          <h1 className="text-4xl font-black">with Agentic AI</h1>
-        </section>
+        <Hero />
+        <About />
+        <Features/>
+        <Insights/>
       </main>
     </div>
   );

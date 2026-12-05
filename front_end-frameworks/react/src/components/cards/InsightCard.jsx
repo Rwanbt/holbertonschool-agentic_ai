@@ -1,5 +1,5 @@
 export default function InsightCard({ category, title, description, image, index }) {
-  const layout = index === 0 ? "md:col-span-2" : "";
+  const layout = index === 0 ? "sm:col-span-2" : "";
 
   return (
     <article className={`group relative min-h-80 rounded-3xl border border-slate-800 bg-slate-950 shadow-xl shadow-slate-950/40 overflow-hidden ${layout}`}>

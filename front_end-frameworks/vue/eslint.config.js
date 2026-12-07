@@ -19,6 +19,9 @@ export default defineConfig([
       },
     },
     rules: {
+      // Component names intentionally mirror the React project structure
+      // (Header, Hero, About, Contact, ...) to ease the comparison.
+      "vue/multi-word-component-names": "off",
       quotes: ["error", "double"],
       semi: ["error", "always"],
       "no-unused-vars": [

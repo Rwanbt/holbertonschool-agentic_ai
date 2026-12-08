@@ -1,21 +1,25 @@
 import { describe, expect, it } from "vitest";
-import { render } from "@testing-library/svelte";
+import { render, waitFor } from "@testing-library/svelte";
 
 import App from "./App.svelte";
 
 describe("App", () => {
-  it("renders the temporary homepage title", () => {
+  it("renders every section of the landing page", () => {
     const { container } = render(App);
-    const title = container.querySelector("h1");
 
-    expect(title).not.toBeNull();
-    expect(title.textContent).toContain("Agentic");
+    expect(container.querySelector("h1").textContent).toContain("Build smarter workflows");
+    expect(container.querySelector("#about-section")).not.toBeNull();
+    expect(container.querySelector("#features-section")).not.toBeNull();
+    expect(container.querySelector("#insights-section")).not.toBeNull();
+    expect(container.querySelector("#contact-section")).not.toBeNull();
+    expect(container.querySelectorAll("#features-section article")).toHaveLength(6);
   });
 
-  it("renders the subtitle and framework badge", () => {
+  it("loads the insight cards from the service", async () => {
     const { container } = render(App);
 
-    expect(container.querySelector("h2").textContent).toContain("autonomous agents");
-    expect(container.textContent).toContain("Svelte + Vite");
+    await waitFor(() => {
+      expect(container.querySelectorAll("#insights-grid article")).toHaveLength(5);
+    });
   });
 });

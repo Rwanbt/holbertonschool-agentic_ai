@@ -1,89 +1,53 @@
-# Framework analysis: React, Vue.js and Svelte implementations
+# Framework analysis: Svelte compared with React and Vue.js
 
-This document compares the three implementations of the Agentic AI landing page built during this curriculum. The React version lives in `front_end-frameworks/react/`, the Vue.js version lives in `front_end-frameworks/vue/`, and the Svelte version lives in `front_end-frameworks/svelte/`. All three applications share the same sections, content, Tailwind CSS design, icons, interactions and deployment target. The comparison below is based on the actual source code of the projects rather than on documentation definitions alone.
+This document analyzes the Svelte implementation of the Agentic AI landing page and compares it with the React and Vue.js versions built earlier in the curriculum. The React application lives in `front_end-frameworks/react/`, the Vue.js application lives in `front_end-frameworks/vue/`, and the Svelte application lives in `front_end-frameworks/svelte/`. The goal is not to repeat the complete React versus Vue.js analysis. The goal is to explain what the Svelte version adds to the understanding of component architecture, reactivity, templates, forms, lifecycle management and framework migration.
 
-## Components
+## Overall comparison
 
-React components in this project are JavaScript functions that return JSX. For example, `front_end-frameworks/react/src/components/cards/FeatureCard.jsx` declares a function with destructured props and returns a single article element:
+The three applications solve the same problem with the same visible result. They contain the same Header, Hero, About, Features, Insights, Contact and Footer sections. They use the same content, the same Tailwind CSS classes, the same Lucide and Bootstrap icons, the same responsive breakpoints and the same navigation anchors. The folder structure is also parallel, with `components/ui`, `components/cards`, `components/layout`, `components/sections`, `data` and `services`. This similarity was not accidental. It made the Svelte migration easier because each React and Vue.js file had a clear counterpart in the Svelte project.
 
-```jsx
-export default function FeatureCard({ icon: Icon, title, description }) {
-  return (
-    <article className="...">
-      <Icon className="w-5 h-5" aria-hidden="true" />
-      <h3 className="text-sm font-bold">{title}</h3>
-      <p className="-mt-3 text-sm text-slate-500">{description}</p>
-    </article>
-  );
-}
-```
+The main difference is how each framework expresses components and reactivity. React uses JavaScript functions, JSX and hooks. Vue.js uses Single File Components with a `<script setup>` block, an HTML template and directives such as `v-if`, `v-for` and `v-model`. Svelte uses `.svelte` files with a `<script>` block and markup, plus Svelte 5 runes such as `$props()`, `$state()` and `$derived()`. React re-renders function components, Vue.js tracks dependencies through reactive proxies, and Svelte compiles components into code that updates the DOM directly without a virtual DOM.
 
-Vue components are Single File Components. Each `.vue` file contains a `<script setup>` block and a `<template>` block. The same card is implemented in `front_end-frameworks/vue/src/components/cards/FeatureCard.vue`:
+Several concepts appear in all three frameworks: components, props, local state, derived values, conditional rendering, list rendering, lifecycle cleanup, event handling, form binding, one-way data flow and separation between UI, data and services. The vocabulary changes, but the architectural questions remain the same. A parent still owns data and passes it down, a child still renders that data, and a component still needs a way to react to user input and clean up side effects.
 
-```vue
-<script setup>
-defineProps({
-  icon: { type: [Object, Function], required: true },
-  title: { type: String, required: true },
-  description: { type: String, required: true },
-});
-</script>
+| Concept | React | Vue.js | Svelte |
+| --- | --- | --- | --- |
+| Component file | `.jsx` | `.vue` | `.svelte` |
+| Props | Function arguments | `defineProps()` | `$props()` |
+| Local state | `useState()` | `ref()` / `reactive()` | `$state()` |
+| Derived value | Calculated during render | `computed()` | `$derived()` |
+| Conditional rendering | JavaScript expressions | `v-if` | `{#if}` |
+| List rendering | `array.map()` | `v-for` | `{#each}` |
+| Form binding | `value` and `onChange` | `v-model` | `bind:value` |
+| Lifecycle | `useEffect()` | `onMounted()` | `onMount()` |
 
-<template>
-  <article class="...">
-    <component :is="icon" class="w-5 h-5" aria-hidden="true" />
-    <h3 class="text-sm font-bold">{{ title }}</h3>
-    <p class="-mt-3 text-sm text-slate-500">{{ description }}</p>
-  </article>
-</template>
-```
+## Svelte components
 
-Svelte components are `.svelte` files that combine a `<script>` block and markup in a single file. The Svelte card is `front_end-frameworks/svelte/src/components/cards/FeatureCard.svelte`:
+A Svelte component is a `.svelte` file that combines a `<script>` block with markup. The Svelte `FeatureCard.svelte` is a compact example:
 
 ```svelte
 <script>
   let { icon: Icon, title, description } = $props();
 </script>
 
-<article class="...">
-  <Icon class="w-5 h-5" aria-hidden="true" />
+<article class="p-8 flex flex-col justify-start items-start gap-4 text-start rounded-3xl border border-slate-800 bg-slate-950 shadow-xl shadow-slate-950/40">
+  <div class="w-8 h-8 flex flex-row justify-center items-center rounded-lg bg-violet-500 shadow-lg shadow-violet-500/40">
+    <Icon class="w-5 h-5" aria-hidden="true" />
+  </div>
   <h3 class="text-sm font-bold">{title}</h3>
   <p class="-mt-3 text-sm text-slate-500">{description}</p>
 </article>
 ```
 
-The similarities are significant. All three frameworks organize the interface as a tree of reusable components, support one component per file, and use one-way data flow from parent to child. The folder taxonomy is identical in all three projects, with `components/ui`, `components/cards`, `components/layout` and `components/sections`. The migration could therefore preserve the architecture almost file for file.
+The same component in React is a function that receives props and returns JSX. In Vue.js it is a Single File Component with a `<script setup>` block and a `<template>` block. The Svelte file feels simpler because there is no explicit return statement, no template wrapper and no separate `defineProps` call. The markup is written almost like standard HTML, and JavaScript expressions are inserted with braces.
 
-The differences are in how a component is expressed and executed. React components are plain JavaScript functions that run again on every render. Vue components separate script and template inside a Single File Component and use explicit APIs such as `defineProps`, `ref`, `computed` and `onMounted`. Svelte components are compiled at build time into efficient JavaScript that updates the DOM directly, without a virtual DOM. Svelte 5 makes reactivity explicit inside the component with runes such as `$props()`, `$state()` and `$derived()`. React favours immutable state and re-rendering, Vue tracks reactive dependencies through proxies, and Svelte relies on compiler-generated reactivity.
+What felt clearer was the one-file, one-component model and the direct connection between the script and the markup. What felt more surprising was that Svelte does not use a virtual DOM and that a component passed as a prop can be rendered directly with `<Icon />`. The Svelte 5 runes are also a visible change from older Svelte examples. They make props, state and derived values explicit instead of relying on implicit top-level reactivity.
 
-## Templates
+The component organization remained identical to React and Vue.js. Reusable UI elements stay in `components/ui`, cards stay in `components/cards`, layout components stay in `components/layout`, and page sections stay in `components/sections`. This confirms that component boundaries are a project design decision, not a framework-specific feature.
 
-The React project uses JSX. Markup is written inside JavaScript, attributes use camelCase names such as `className` and `htmlFor`, and dynamic values are inserted with curly braces. List rendering is expressed with `Array.prototype.map`, as in `Features.jsx`:
+## Templates and syntax
 
-```jsx
-{features.map((feature) => (
-  <FeatureCard
-    key={feature.title}
-    icon={feature.icon}
-    title={feature.title}
-    description={feature.description}
-  />
-))}
-```
-
-The Vue project uses HTML-based templates with directives. The same list is written with `v-for` in `Features.vue`:
-
-```vue
-<FeatureCard
-  v-for="feature in features"
-  :key="feature.title"
-  :icon="feature.icon"
-  :title="feature.title"
-  :description="feature.description"
-/>
-```
-
-The Svelte project uses Svelte markup with block syntax. The same list is written with `{#each}` in `Features.svelte`:
+Svelte templates use HTML-like markup with block syntax for logic. Lists use `{#each}`, conditions use `{#if}`, and dynamic attributes use braces. The Svelte `Features.svelte` section renders the feature data like this:
 
 ```svelte
 {#each features as feature (feature.title)}
@@ -95,42 +59,23 @@ The Svelte project uses Svelte markup with block syntax. The same list is writte
 {/each}
 ```
 
-All three templates keep the same HTML structure and Tailwind class strings. The main difference is the syntax used to express logic. JSX embeds JavaScript expressions directly in the markup. Vue uses directives such as `v-if`, `v-for` and `v-model`. Svelte uses block constructs such as `{#if}`, `{:else}` and `{#each}`, plus event attributes such as `onsubmit` and `oninput`.
+The React equivalent uses `features.map()` and passes the same props through JSX. The Vue.js equivalent uses `v-for` and `:key`. The Svelte version is closer to HTML than JSX because attributes keep their standard names. It uses `class` instead of `className` and `for` instead of `htmlFor`, so there is less translation between the template and the browser.
 
-A concrete example is the dynamic class of `SectionTitle`. React computes a `classes` string in the function body and applies it with `className={classes}`. Vue keeps the three possible class strings in a `computed` property and binds it with `:class="classes"`. Svelte computes the value with `$derived()` and applies it with `class={classes}`. The output is the same, but the logic lives in different places depending on the framework's reactivity model.
+The Svelte syntax is concise, but it introduces its own block vocabulary. An `{#if}` block must be closed with `{/if}`, and an `{#each}` block must be closed with `{/each}`. Vue.js has a similar directive-based vocabulary, while React keeps logic inside JavaScript expressions. The advantage of Svelte is readability for designers and developers who know HTML. The limitation is that developers must learn Svelte's block syntax and understand when an expression is evaluated.
 
-## Props
+A useful example is `SectionTitle.svelte`. It receives a `level` prop and chooses between `h1` and `h2`. Svelte renders the dynamic tag with `<svelte:element this={level}>`. React uses a capitalized variable such as `const Tag = level`, and Vue.js uses `<component :is="level">`. All three approaches solve the same problem, but Svelte keeps the syntax close to a normal HTML element.
 
-React props are function arguments. `Button.jsx` receives `children`, `href` and a defaulted `variant`:
+Svelte also handles dynamic classes with ordinary JavaScript template literals. In `Contact.svelte`, the input border depends on the validation state:
 
-```jsx
-export default function Button({ children, href, variant = "primary" }) {
-  const styles = { primary: "...", secondary: "...", header: "..." };
-  const external = href.startsWith("https://") || href.startsWith("http://");
-  return (
-    <a className={styles[variant]} href={href}>
-      {children}
-    </a>
-  );
-}
+```svelte
+class={`px-4 py-2 text-sm text-slate-50 placeholder:text-slate-500 rounded-md border border-slate-800 focus:outline-none bg-black shadow-xl shadow-slate-950/40 transition ${nameValid ? "focus:border-violet-500" : "focus:border-red-500"}`}
 ```
 
-Vue props are declared explicitly with `defineProps`. Children are provided through the default slot:
+This is similar to React's `className` expression and Vue.js's `:class` binding. The Tailwind classes remain visible in the source code, which helped preserve the original design during the migration.
 
-```js
-const props = defineProps({
-  href: { type: String, required: true },
-  variant: { type: String, default: "primary" },
-});
-```
+## Props and data flow
 
-```vue
-<a :class="styles[variant]" :href="href">
-  <slot />
-</a>
-```
-
-Svelte props are declared with `$props()`. In Svelte 5, children are passed as a snippet and rendered with `{@render children()}`:
+Svelte props are declared with `$props()`. The Svelte `Button.svelte` receives `href`, a default `variant` and a `children` snippet:
 
 ```svelte
 <script>
@@ -142,99 +87,89 @@ Svelte props are declared with `$props()`. In Svelte 5, children are passed as a
 </a>
 ```
 
-The similarities are one-way data flow, parent ownership of data, default values, reusable interfaces and component composition. `StatCard` receives `value` and `label` in every version. `InsightCard` receives `category`, `title`, `description`, `image` and `index`. `SectionBadge` wraps arbitrary content.
+The parent passes the label as content:
 
-The differences are mostly declaration and rendering. React props are plain arguments without built-in runtime validation. Vue props are declared contracts with type checks and required flags. Svelte props are destructured from `$props()` and can also declare defaults directly in the destructuring pattern. React uses `children` as a prop, Vue uses slots, and Svelte 5 uses snippets. React renders a component passed as a prop with a capitalized variable, Vue uses `<component :is>`, and Svelte renders the component directly as `<Icon />`. Svelte also uses `<svelte:element this={level}>` for dynamic HTML tags, which replaces React's `const Tag = level` and Vue's `<component :is="level">`.
-
-## State management
-
-React state in this application is local and hook-based. `Contact.jsx` uses `useState` for the form object, the sending flag and the feedback message, and `useRef` for the feedback timer:
-
-```jsx
-const [form, setForm] = useState(initialForm);
-const [sending, setSending] = useState(false);
-const [feedback, setFeedback] = useState(defaultFeedback);
-const feedbackTimer = useRef(null);
+```svelte
+<Button href="https://www.holbertonschool.fr/">Start learning with Holberton School</Button>
 ```
 
-Updates are immutable. `handleChange` copies the previous form object before changing one field:
+React receives the label through the `children` prop and renders it as `{children}`. Vue.js receives it through the default slot and renders `<slot />`. Svelte 5 uses a snippet and renders it with `{@render children()}`. The composition model is the same, but the syntax reflects the framework's compiled nature.
 
-```jsx
-setForm((previous) => ({ ...previous, [name]: value }));
-```
+Other props follow the same one-way flow. `StatCard.svelte` receives `value` and `label`. `InsightCard.svelte` receives `category`, `title`, `description`, `image` and `index`. `FeatureCard.svelte` receives an icon component, a title and a description. The `Features.svelte` section passes data directly from `features.js`, while `Insights.svelte` passes data loaded from the service.
 
-Vue state uses `reactive`, `ref` and `computed`. `Contact.vue` declares the form as a reactive object and the other values as refs:
+The conceptual similarity across the three frameworks is strong. Props are read-only inputs owned by the parent, defaults make components easier to reuse, and component composition allows small UI pieces to be assembled into larger sections. The difference is mostly declaration. React props are function arguments without runtime validation by default. Vue.js props are declared contracts with types and required flags. Svelte props are destructured from `$props()` and can define defaults directly in the destructuring pattern.
+
+## State and reactivity
+
+Svelte state is local to the component and is declared with `$state()`. The Svelte `Contact.svelte` form uses this approach:
 
 ```js
-const form = reactive({ ...initialForm });
-const sending = ref(false);
-const feedback = ref(defaultFeedback);
-const feedbackTimer = ref(null);
+const initialForm = { name: "", email: "", message: "" };
 
-const nameValid = computed(() => form.name.trim().length >= 2);
-const valid = computed(() => nameValid.value && emailValid.value && messageValid.value);
-const disabled = computed(() => !valid.value || sending.value);
-```
-
-Svelte state uses runes. The form is a `$state` object, and derived values are declared with `$derived()`:
-
-```js
 let form = $state({ ...initialForm });
 let sending = $state(false);
 let feedback = $state(defaultFeedback);
 let feedbackTimer = null;
 
 let nameValid = $derived(form.name.trim().length >= 2);
+let emailValid = $derived(form.email.includes("@") && form.email.includes("."));
+let messageValid = $derived(form.message.trim().length >= 10);
 let valid = $derived(nameValid && emailValid && messageValid);
 let disabled = $derived(!valid || sending);
 ```
 
-The similarities are that all three frameworks keep state local to the component, trigger UI updates automatically, and support derived values. In every project the contact form is the single source of truth for its inputs, and the insights list is populated after an asynchronous service call.
+React uses `useState` and immutable updates. Vue.js uses `reactive()` or `ref()` and computed properties. Svelte uses `$state()` and `$derived()`. Svelte requires less ceremony than React because `bind:value` updates the state object directly, and less ceremony than Vue.js because refs do not need `.value` inside the script.
 
-The differences come from the underlying reactivity model. React state is treated as immutable snapshots and updates are scheduled through setters. Vue state is a reactive proxy where direct mutation is the normal pattern, with `.value` needed for refs inside scripts. Svelte's `$state()` creates deeply reactive state that can be mutated or reassigned directly, and `$derived()` recalculates values when their dependencies change. React recalculates derived values on every render unless they are memoized, Vue computed properties cache their results, and Svelte runes provide compiler-driven fine-grained reactivity. The migration therefore changed the shape of the code: React's `handleChange` setter logic disappeared in Vue because of `v-model`, and it disappeared in Svelte because of `bind:value`. The validation rules moved from render-time expressions to `computed` in Vue and to `$derived` in Svelte.
+The amount of code is visibly smaller in Svelte. React needs a change handler that copies the previous form object and sets the new value. Vue.js removes that handler through `v-model`. Svelte removes it through `bind:value`. Svelte still needs a small input handler for the feedback reset, which shows that convenience does not remove every side effect.
 
-## Lifecycle
-
-React lifecycle logic is expressed with `useEffect`. In `Insights.jsx`, the effect runs once after the first render because of the empty dependency array, starts the asynchronous load and returns a cleanup function:
-
-```jsx
-useEffect(() => {
-  let active = true;
-
-  async function loadInsights() {
-    try {
-      const data = await getinsights();
-      if (active) setItems(data);
-    } catch (loadError) {
-      if (active) setError("Unable to load insights at the moment...");
-      console.error(loadError);
-    }
-  }
-
-  loadInsights();
-  return () => { active = false; };
-}, []);
-```
-
-Vue lifecycle logic uses explicit hooks. `Insights.vue` performs the same load in `onMounted` and invalidates the operation in `onBeforeUnmount`:
+The Insights section is another example. React uses `useState([])` and `useState("")`. Vue.js uses `ref([])` and `ref("")`. Svelte uses `$state([])` and `$state("")`. The assignment syntax is direct:
 
 ```js
-onMounted(async () => {
-  try {
-    const data = await getinsights();
-    if (active) items.value = data;
-  } catch (loadError) {
-    if (active) error.value = "Unable to load insights at the moment...";
-    console.error(loadError);
-  }
-});
-
-onBeforeUnmount(() => {
-  active = false;
-});
+let items = $state([]);
+let error = $state("");
 ```
 
-Svelte lifecycle logic uses `onMount` and `onDestroy`. The insights load is started in `onMount`, and the cleanup is returned directly from the callback:
+This project made the different reactivity models concrete. React treats state as immutable snapshots and schedules a new render. Vue.js mutates reactive proxies and tracks dependencies. Svelte uses compiler-driven reactivity and updates the DOM without a virtual DOM. The syntax changes, but the mental model remains recognizable: state drives the UI, and derived values must stay consistent with their dependencies.
+
+## Rendering logic
+
+Svelte conditional rendering uses `{#if}` blocks. The `Insights.svelte` section displays an error only when one exists:
+
+```svelte
+{#if error}
+  <p role="alert" class="text-sm text-slate-500 sm:col-span-2">{error}</p>
+{/if}
+```
+
+React uses an expression such as `{error && <p role="alert" className="text-sm text-slate-500 sm:col-span-2">{error}</p>}`. Vue.js uses `v-if="error"`. Svelte's block is more explicit than the React expression, especially when an `{:else}` branch is added. It removes the possibility of accidentally rendering a false value in the markup.
+
+Dynamic list rendering uses `{#each}`. The Svelte `Insights.svelte` section renders the service data with both the item and its index:
+
+```svelte
+{#each items as item, index (item.title)}
+  <InsightCard
+    category={item.category}
+    title={item.title}
+    description={item.description}
+    image={item.image}
+    {index}
+  />
+{/each}
+```
+
+React maps the items with `items.map()` and passes a `key` prop. Vue.js uses `v-for="(item, index) in items"` with `:key="item.title"`. Svelte uses the third part of the `{#each}` block as the key. The result is the same: stable identity, the same order and the same first-card layout rule.
+
+The first insight card spans two columns because `InsightCard.svelte` receives `index` and derives a layout class:
+
+```js
+let layout = $derived(index === 0 ? "sm:col-span-2" : "");
+```
+
+React computes the same value during render, and Vue.js computes it with `computed()`. This small example shows that rendering logic can remain conceptually identical even when the syntax is different.
+
+## Lifecycle and side effects
+
+Svelte lifecycle logic uses `onMount` and `onDestroy`. The `Insights.svelte` section loads the insights when the component mounts and returns a cleanup function:
 
 ```js
 onMount(() => {
@@ -256,110 +191,21 @@ onMount(() => {
 });
 ```
 
-The contact sections follow the same pattern. React clears the feedback timer in the cleanup function returned by `useEffect`, Vue clears it in `onBeforeUnmount`, and Svelte clears it in `onDestroy`.
+React performs the same work in `useEffect` with an empty dependency array, and the effect returns the cleanup function. Vue.js uses `onMounted` for the load and `onBeforeUnmount` for the cleanup. Svelte keeps the load and cleanup together when the cleanup belongs to `onMount`, which feels close to React but uses a Svelte-specific API.
 
-The similarities are that all three frameworks provide a way to run side effects after mounting and a way to release resources when the component is destroyed. Every implementation uses the same guard flag to avoid updating state after an unmounted asynchronous operation, and every implementation clears the feedback timer.
+The contact form uses a separate teardown hook because the timer is not created during mount:
 
-The differences are structural. React groups mount and cleanup logic in one effect function, and the dependency array controls when it runs. Vue separates lifecycle moments into named hooks such as `onMounted` and `onBeforeUnmount`. Svelte uses `onMount` for mount logic, and the function returned by `onMount` is the cleanup. Svelte also provides `onDestroy` for teardown that is not tied to an asynchronous operation, which is used by `Contact.svelte`. React's `StrictMode` intentionally runs effects twice in development, while the Vue and Svelte projects do not have that React-specific development behaviour.
-
-## Conditional rendering
-
-React conditional rendering uses JavaScript expressions inside JSX. `Insights.jsx` renders the error paragraph only when the error string is non-empty:
-
-```jsx
-{error && <p role="alert" className="text-sm text-slate-500 sm:col-span-2">{error}</p>}
+```js
+onDestroy(() => clearTimeout(feedbackTimer));
 ```
 
-Vue conditional rendering uses directives:
+React clears the timer in a `useEffect` cleanup, and Vue.js clears it in `onBeforeUnmount`. The resource management concern is identical. The syntax and the hook names are different.
 
-```vue
-<p v-if="error" role="alert" class="text-sm text-slate-500 sm:col-span-2">{{ error }}</p>
-```
+The `active` flag also remained necessary in all three projects. It prevents an asynchronous operation from updating state after the component has been destroyed. This is a good example of a concept that does not disappear when the framework changes. The framework provides the lifecycle hook, but the developer still has to reason about stale asynchronous work.
 
-Svelte conditional rendering uses blocks:
+## Forms and events
 
-```svelte
-{#if error}
-  <p role="alert" class="text-sm text-slate-500 sm:col-span-2">{error}</p>
-{/if}
-```
-
-Conditional classes and attributes are JavaScript expressions in all three frameworks. In `Contact`, the input border depends on validity, and the submit button depends on the combined disabled state:
-
-```jsx
-className={`... ${nameValid ? "focus:border-violet-500" : "focus:border-red-500"}`}
-disabled={disabled}
-```
-
-```vue
-:class="nameValid ? 'focus:border-violet-500' : 'focus:border-red-500'"
-:disabled="disabled"
-```
-
-```svelte
-class={`... ${nameValid ? "focus:border-violet-500" : "focus:border-red-500"}`}
-disabled={disabled}
-```
-
-The similarities are that conditions are declarative in all three frameworks, the UI reacts automatically to state changes, and no manual DOM manipulation is needed. All projects use the same validity rules and disable or hide elements under the same conditions.
-
-The differences are mostly syntactic. React inserts conditions as expressions, which can be `&&`, a ternary or a function call. Vue provides directives such as `v-if`, `v-else-if`, `v-else` and `v-show`. Svelte provides `{#if}`, `{:else if}` and `{:else}` blocks. For attribute-level conditions, all three frameworks end up using ternaries inside class strings or bound attributes.
-
-## Dynamic rendering
-
-React renders dynamic collections with `map` and requires a `key` for each element. Vue renders collections with `v-for` and binds the key with `:key`. Svelte renders collections with `{#each}` and provides the key as the third part of the block:
-
-```svelte
-{#each items as item, index (item.title)}
-  <InsightCard
-    category={item.category}
-    title={item.title}
-    description={item.description}
-    image={item.image}
-    {index}
-  />
-{/each}
-```
-
-All three projects render the same data in the same order. The first insight card spans two columns because `InsightCard` receives `index` and derives a layout class from it. React computes `index === 0 ? "sm:col-span-2" : ""` in the component body, Vue computes it with `computed`, and Svelte computes it with `$derived`.
-
-Dynamic component types are also supported in all three frameworks. React stores the component in a capitalized variable and renders `<Icon />`. Vue uses `<component :is="icon" />`. Svelte also renders `<Icon />` when the variable is capitalized, and uses `<svelte:element this={level}>` when the dynamic value is an HTML tag.
-
-The similarities are that all frameworks render lists from arrays, require stable keys to preserve identity, and support indirection for component types and HTML tags. The insights order, the first-card layout rule and the data source are identical.
-
-The differences are that Vue uses a directive while React uses a JavaScript array method and Svelte uses a block. Svelte's `{#each}` exposes the item and index directly in the block scope. Vue's `v-for` scope exposes them in the template. React passes them as callback arguments.
-
-## Forms
-
-React manages the contact form with controlled inputs. Each input receives `value` and `onChange`, and `handleChange` updates the form state and resets the feedback:
-
-```jsx
-<input
-  id="name"
-  name="name"
-  type="text"
-  value={form.name}
-  onChange={handleChange}
-  disabled={sending}
-  aria-invalid={form.name.length > 0 && !nameValid}
-/>
-```
-
-Vue manages the same form with `v-model`. The inputs bind directly to the reactive form, and `@input` is used only for the feedback reset:
-
-```vue
-<input
-  id="name"
-  v-model="form.name"
-  name="name"
-  type="text"
-  :disabled="sending"
-  :aria-invalid="form.name.length > 0 && !nameValid"
-  @input="handleInput"
-/>
-```
-
-Svelte manages the same form with `bind:value`. The inputs bind directly to the `$state` object, and `oninput` is used only for the feedback reset:
+Svelte forms use `bind:value` for input state and `oninput` for additional side effects. The Svelte `Contact.svelte` input is written like this:
 
 ```svelte
 <input
@@ -373,133 +219,96 @@ Svelte manages the same form with `bind:value`. The inputs bind directly to the 
 />
 ```
 
-Submission is handled the same way in all three projects: the handler prevents the default browser behaviour, checks the disabled state, simulates a 1.5 second request, resets the form, shows a success message and schedules a return to the default feedback after 9 seconds.
+React controls the same input with `value={form.name}` and `onChange={handleChange}`. Vue.js uses `v-model="form.name"` and `@input="handleInput"`. Svelte uses `bind:value={form.name}` and `oninput={handleInput}`. All three versions need the extra input handler because typing must reset the feedback message after a successful submission.
 
-The similarities are that all forms are fully controlled by component state, use the same validation rules and the same disabled logic, simulate an asynchronous submission with the same feedback messages and timing, and keep `aria-invalid` in sync with validity.
-
-The differences are in the binding mechanism. React requires an explicit `value` prop and `onChange` handler for every field, and the handler merges the new value into an immutable state object. Vue's `v-model` is syntactic sugar for a value binding plus an input listener. Svelte's `bind:value` is a two-way binding handled by the compiler. Because the React handler also reset the feedback, both Vue and Svelte still need a small input handler for that side effect. React calls `preventDefault()` inside the submit handler, Vue uses the `.prevent` modifier, and Svelte calls `event.preventDefault()` inside the `onsubmit` handler.
-
-## Events
-
-React event handling uses camelCase props such as `onSubmit` and `onChange`. The handler receives a React synthetic event, and the project uses methods such as `event.preventDefault()` and `event.target`:
-
-```jsx
-<form onSubmit={handleSubmit} noValidate>
-```
-
-Vue event handling uses `@` bindings and optional modifiers:
-
-```vue
-<form id="contact-form" novalidate @submit.prevent="handleSubmit">
-```
-
-Svelte event handling uses event attributes in Svelte 5:
+Form submission is handled with an `onsubmit` event:
 
 ```svelte
 <form id="contact-form" novalidate onsubmit={handleSubmit}>
 ```
 
-```js
-async function handleSubmit(event) {
-  event.preventDefault();
-  ...
-}
-```
+The Svelte handler calls `event.preventDefault()` and then follows the same logic as React and Vue.js. It checks the disabled state, shows the sending feedback, waits 1.5 seconds, resets the form, displays the success message and schedules a return to the default feedback after 9 seconds.
 
-The similarities are that all three frameworks use declarative event bindings, give the handler access to the native event when needed, and can prevent the default browser behaviour. In all projects the same user actions produce the same results: typing updates the form, clicking submit sends the simulated request, and invalid input keeps the button disabled.
+The similarities are strong. Every version keeps the form state in the component, uses the same validation rules, disables the submit button under the same conditions and updates `aria-invalid`. The difference is the amount of binding code. React requires an explicit value and change handler for each field. Vue.js and Svelte provide two-way binding, although Svelte's binding is compiler-driven rather than directive-driven.
 
-The differences are naming, binding syntax and event abstraction. React uses props such as `onClick` or `onSubmit` and a synthetic event system. Vue uses `@click` or `@submit` with modifiers such as `.prevent`, `.stop` and `.once`. Svelte 5 uses `onclick` and `onsubmit` attributes, with `event.preventDefault()` called inside the handler when needed. For child-to-parent communication, React typically passes callback props, Vue emits custom events with `defineEmits`, and Svelte uses callback props or bindable props. This project did not need custom events because the interactive state is local to `Contact`.
+Svelte event attributes also differ from older Svelte examples. This project uses Svelte 5 event properties such as `onsubmit` and `oninput` rather than the older `on:submit` and `on:input` directives. The native event object is passed to the handler, so `event.preventDefault()` is called explicitly. Vue.js can use the `.prevent` modifier, while React uses a synthetic event with the same `preventDefault()` method. The behaviour is equivalent, but the syntax reflects each framework's event model.
 
 ## Project organization
 
-The React project is organized by responsibility:
-
-```text
-react/
-  src/
-    components/
-      cards/
-      layout/
-      sections/
-      ui/
-    data/
-    services/
-    App.jsx
-    global.css
-    main.jsx
-  eslint.config.js
-  index.html
-  package.json
-  vite.config.js
-```
-
-The Vue project follows the same taxonomy and replaces `.jsx` files with `.vue` Single File Components:
-
-```text
-vue/
-  src/
-    components/
-      cards/
-      layout/
-      sections/
-      ui/
-    data/
-    services/
-    App.vue
-    global.css
-    main.js
-  comparison.md
-  eslint.config.js
-  index.html
-  package.json
-  vite.config.js
-```
-
-The Svelte project also follows the same taxonomy and uses `.svelte` component files:
+The Svelte project follows the same responsibility-based organization as the React and Vue.js projects:
 
 ```text
 svelte/
   src/
     components/
       cards/
+        FeatureCard.svelte
+        InsightCard.svelte
+        StatCard.svelte
       layout/
+        Footer.svelte
+        Header.svelte
       sections/
+        About.svelte
+        Contact.svelte
+        Contact.test.js
+        Features.svelte
+        Hero.svelte
+        Insights.svelte
       ui/
+        Brand.svelte
+        Button.svelte
+        SectionBadge.svelte
+        SectionTitle.svelte
+        SocialLink.svelte
     data/
+      features.js
+      insights.js
+      steps.js
     services/
+      insightsService.js
     App.svelte
+    App.test.js
     global.css
     main.js
   comparison.md
   eslint.config.js
   index.html
+  jsconfig.json
   package.json
+  svelte.config.js
   vite.config.js
   vitest.config.js
 ```
 
-The entry points differ slightly. React uses `main.jsx` with `createRoot(document.getElementById("root")).render(...)` and wraps the application in `StrictMode`. Vue uses `main.js` with `createApp(App).mount("#app")`. Svelte uses `main.js` with `mount(App, { target: document.getElementById("app") })`. The HTML entry point therefore uses `id="root"` in React and `id="app"` in Vue and Svelte. All three projects import `global.css` and `bootstrap-icons/font/bootstrap-icons.css` from the entry point.
+The data files and the insights service are almost unchanged from the React and Vue.js versions. The only feature data change is the icon import, which moves from `lucide-react` to `lucide-vue-next` and then to `@lucide/svelte`. This shows that data and service layers can be framework-agnostic when they are separated from rendering concerns.
 
-The build configuration is also parallel. All three use Vite and Tailwind CSS 4 through `@tailwindcss/vite`, all set `base: "./"`, and all run the development server on `0.0.0.0:3000`. The React configuration loads `@vitejs/plugin-react`, the Vue configuration loads `@vitejs/plugin-vue`, and the Svelte configuration loads `@sveltejs/vite-plugin-svelte`. ESLint uses different plugins and presets, but all projects enforce double quotes, semicolons and the same general code style.
+The entry point changed because of Svelte conventions. React uses `main.jsx` with `createRoot` and a root element with `id="root"`. Vue.js uses `main.js` with `createApp` and an element with `id="app"`. Svelte uses `main.js` with `mount(App, { target: document.getElementById("app") })` and the same `id="app"`. All three projects import `global.css` and `bootstrap-icons/font/bootstrap-icons.css` from the entry point.
 
-The similarities are the separation between reusable UI, cards, layout, sections, data and services; the shared Tailwind design; the same Vite workflow; and the same deployment strategy into the `front_end-frameworks/react`, `front_end-frameworks/vue` and `front_end-frameworks/svelte` subfolders of the `gh-pages` branch. The data files and the insights service are almost unchanged between the projects; the only functional change in `features.js` is the icon import, which moves from `lucide-react` to `lucide-vue-next` and then to `@lucide/svelte`.
-
-The differences are file extensions, the entry point and root element, the framework-specific Vite plugin, and the ESLint configuration. React keeps the component in a `.jsx` file and imports its CSS globally. Vue and Svelte combine markup and logic in a single file. This project did not use scoped styles because the visual design is entirely expressed with Tailwind classes, so all three applications share the same global CSS entry point. The Svelte project additionally uses Vitest and Svelte Testing Library for component tests.
+The Vite and Tailwind configuration is also parallel. All three projects use `@tailwindcss/vite`, set `base: "./"`, expose the development server on `0.0.0.0:3000` and publish into a dedicated `gh-pages` subfolder. The Svelte project adds `vitest.config.js` and uses `eslint-plugin-svelte`. These are tooling differences, not design differences.
 
 ## AI-assisted migration
 
-The migration was performed with AI assistance, which was explicitly allowed by the project. The main tool was OpenCode, an agentic coding assistant running a DeepSeek V4.1 Flash model with terminal access to the repository. The assistant could read the React and Vue.js source files, create Svelte files, run ESLint, Vitest and Vite, start development servers, and use a headless Chromium browser through Playwright to inspect the rendered application. No other generative assistant was used for the migration. The generated code was reviewed, adapted and validated before being committed.
+The migration was performed with OpenCode, an agentic coding assistant running a DeepSeek V4.1 Flash model with terminal access to the repository. The assistant read the React and Vue.js source files, created the Svelte components, ran ESLint, Vitest and Vite, started development servers and used a headless Chromium browser through Playwright to inspect and compare the rendered applications. No other generative assistant was used for this migration.
 
-What worked well was the mechanical part of the migration. The assistant first read the entire React codebase, including the data files, the service and every component, and then reproduced the same folder structure with Svelte components. Direct equivalents such as `className` to `class`, `htmlFor` to `for`, `map` to `{#each}`, `&&` to `{#if}`, `children` to `{@render children()}`, `useState` to `$state()` and `useEffect` to `onMount` were converted reliably. Keeping the Tailwind class strings unchanged was especially valuable, because it preserved spacing, colors, borders, responsive breakpoints and hover states without a visual redesign. The data and service layers were also easy to port because they contain no framework-specific rendering logic. The assistant produced the components in dependency order, which made the history easier to review, and each logical migration unit became a separate conventional commit.
+The previous React and Vue.js versions were essential references. Because the three projects share the same architecture, the assistant could map each file to a Svelte counterpart: `App.jsx` and `App.vue` became `App.svelte`, each UI component became a `.svelte` file, and the data and service files were reused with only the icon import changed. The clean separation between UI, data and services made the migration predictable. The assistant could reproduce the same component boundaries instead of inventing a new architecture.
 
-Several points required manual correction or a deliberate decision. Svelte 5 runes are not interchangeable with their React or Vue counterparts in every case. `$props()` destructuring replaced React props and Vue `defineProps`. `$state()` replaced `useState` and `ref`/`reactive`, and `$derived()` replaced render-time expressions and `computed`. `onMount` replaced `useEffect`, but the cleanup function is returned from `onMount` instead of being registered in a separate effect. `onDestroy` was needed for the contact form timer. Svelte's event attributes in Svelte 5 use `onsubmit` and `oninput`, not React's `onSubmit` or Vue's `@submit`, and `preventDefault()` is called explicitly because Svelte does not use Vue's event modifiers.
+What worked well was the mechanical translation. Attribute names, Tailwind class strings, conditional structures and list rendering were converted reliably. The conversion from `className` to `class`, `htmlFor` to `for`, `map` to `{#each}`, `&&` to `{#if}` and `children` to `{@render children()}` was direct. The data and service layers required almost no conceptual work.
 
-The form migration needed careful attention. React's `handleChange` performed two jobs: it updated the form state and reset the feedback. With `bind:value` handling the value update, the Svelte version needed a separate `oninput={handleInput}` handler for the feedback reset, otherwise the old success message would remain visible while the user typed. The timer also had to move from a React `useRef` cleanup in `useEffect` to a plain variable cleared in `onDestroy`. The asynchronous insights load followed the same pattern: the React `active` flag from the effect cleanup became a variable invalidated by the function returned from `onMount`.
+Several parts required manual review. React `useState` and Vue.js `ref` do not map one-to-one to Svelte runes. The form needed `$state`, `$derived` and `bind:value`, plus a separate `oninput` handler for the feedback reset. The timer moved from a React `useRef` cleanup and a Vue.js `onBeforeUnmount` hook to Svelte's `onDestroy`. The insights loader needed `onMount` with a returned cleanup function. Svelte 5 event names such as `onsubmit` and `oninput` also had to be checked instead of copying React or older Svelte syntax.
 
-Validation was essential because a successful build does not prove functional or visual equivalence. ESLint, Vitest and the production build were run after the migration. Full-page screenshots were captured at 1440 pixels and 390 pixels wide and compared with the React version. The pixel comparison reported no differing pixels at either viewport size, confirming that the Svelte version preserves the React layout exactly. Two automated test files cover the application: the landing page test verifies that every section, the six feature cards and the five insight cards render, and the contact test verifies that the submit button starts disabled, becomes enabled when the form is valid, shows the sending state, resets the fields after the simulated request and displays the success message.
+Validation showed why generated code must be reviewed. A successful build does not prove that the form works, that lifecycle cleanup happens or that the visual result matches the original. The final Svelte project passes ESLint, the production build and four automated tests. The tests verify that all sections render, that the six feature cards and five insight cards appear, that the contact form starts disabled, that it enables when valid, and that it resets after the simulated submission. Full-page screenshots at 1440 pixels and 390 pixels wide were compared with the React version, and the pixel comparison reported no differences at either viewport.
 
-The most important lessons from the migration are that React, Vue and Svelte share more concepts than their syntax suggests. Components, props, local state, derived values, lifecycle cleanup, list rendering and declarative events exist in all three frameworks. The mental models differ: React favours immutable state and re-rendering, Vue favours mutable reactive state with dependency tracking, and Svelte uses compiler-driven reactivity with runes. AI can accelerate the translation of a known architecture, but it cannot replace review. Understanding the generated code was necessary to catch the form handler side effect, to choose the correct lifecycle APIs, to verify the runes-based state model and to interpret the browser comparison results.
+Project structure had a direct effect on migration quality. The clear separation between reusable UI, cards, layout, sections, data and services made each commit small and reviewable. A tangled React project would have made the Svelte conversion less reliable, because the assistant would have had to infer responsibilities before translating syntax.
 
-## Conclusion
+The document itself was reviewed against the source files after the migration. The examples were checked against the actual Svelte, React and Vue.js components, and the claims about tests, builds and visual comparisons were limited to the checks that were actually run.
 
-The three implementations solve the same problem with the same architecture and the same user experience. React expresses the interface through JavaScript functions, JSX and hooks. Vue expresses it through Single File Components, HTML templates and explicit reactivity APIs. Svelte expresses it through `.svelte` components, block templates and runes. The migration confirmed that the concepts transfer cleanly even when the syntax does not. A careful comparison of the source files, combined with linting, production builds, automated tests and pixel-level screenshot comparison, provided stronger evidence of equivalence than any visual impression or generated code review alone.
+## Professional perspective
+
+This project showed that adapting to a new framework is primarily a matter of transferring concepts, not memorizing syntax. Components, props, state, derived values, conditional rendering, list rendering, lifecycle cleanup and form handling exist in React, Vue.js and Svelte. A developer who understands those concepts can read a new framework with reasonable confidence, even when the file format and reactivity APIs are unfamiliar.
+
+Component architecture matters more than syntax because architecture survives migration. The Svelte version did not need a new design or a new folder structure. It needed the same responsibilities expressed with different primitives. When the component boundaries are clear, a framework migration becomes a sequence of small translations rather than a rewrite.
+
+AI can reduce the barrier between frontend ecosystems. It can read a codebase, propose equivalents, generate repetitive files and run the toolchain. It cannot decide whether a generated lifecycle hook is correct, whether a form still behaves properly or whether the visual result is equivalent. Those decisions require reading the code, running tests, debugging failures and validating the output in a browser.
+
+The most valuable professional lesson is therefore a balanced one. AI accelerates the mechanical work, and a clean project structure makes that acceleration safer. The developer remains responsible for understanding the generated code, checking the framework-specific details and proving that the migrated application works. Svelte added a third perspective on the same architectural problems, and that perspective made the shared principles of modern frontend development clearer than any single framework could.

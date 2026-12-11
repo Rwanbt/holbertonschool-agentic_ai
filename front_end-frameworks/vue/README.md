@@ -1,4 +1,4 @@
-# Front-end Frameworks — Vue.js
+# Front-end Frameworks - Vue.js
 
 Vue.js implementation of the **Agentic AI** landing page, built with Vite, JavaScript and Tailwind CSS.
 
@@ -6,7 +6,7 @@ This project is the Vue.js counterpart of the React application located in [`../
 
 ## Tech stack
 
-- [Vue.js 3](https://vuejs.org/) — Composition API and Single File Components
+- [Vue.js 3](https://vuejs.org/) - Composition API and Single File Components
 - [Vite](https://vite.dev/)
 - [Tailwind CSS 4](https://tailwindcss.com/)
 - [Lucide Vue](https://lucide.dev/guide/packages/lucide-vue-next) (`lucide-vue-next`)
